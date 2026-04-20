@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>鉄道外国語案内</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', 'Noto Sans JP', sans-serif;
+      background: #0a1840;
+      color: #ffffff;
+      min-height: 100vh;
+      font-size: 18px;
+    }
+
+    /* ===== HEADER ===== */
+    #app-header {
+      background: #071230;
+      border-bottom: 2px solid #1e3a8a;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 64px;
+    }
+    #app-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #93c5fd;
+    }
+    #back-btn {
+      background: #1e3a8a;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #back-btn:hover { background: #2d4fa0; }
+    #back-btn.hidden { display: none; }
+
+    /* ===== SCREENS ===== */
+    .screen { display: none; padding: 24px; }
+    .screen.active { display: block; }
+
+    /* ===== HOME SCREEN ===== */
+    #home-title {
+      text-align: center;
+      font-size: 16px;
+      color: #93c5fd;
+      margin-bottom: 24px;
+      letter-spacing: 0.1em;
+    }
+    #category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .cat-btn {
+      background: linear-gradient(135deg, #166534, #15803d);
+      border: 2px solid #22c55e;
+      color: #fff;
+      font-size: 26px;
+      font-weight: 700;
+      padding: 40px 20px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      letter-spacing: 0.08em;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+    .cat-btn:hover {
+      background: linear-gradient(135deg, #15803d, #16a34a);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(34,197,94,0.3);
+    }
+    .cat-btn:active { transform: translateY(0); }
+    .cat-btn.full-width { grid-column: 1 / -1; }
+    .cat-btn .cat-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+
+    /* ===== CATEGORY SCREEN ===== */
+    #cat-title {
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 20px;
+      color: #86efac;
+    }
+
+    /* Language tabs */
+    #lang-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+    .lang-tab {
+      background: #1e3a8a;
+      border: 2px solid #3b82f6;
+      color: #93c5fd;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 12px 28px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 120px;
+      text-align: center;
+    }
+    .lang-tab:hover { background: #2d4fa0; color: #fff; }
+    .lang-tab.active {
+      background: #166534;
+      border-color: #22c55e;
+      color: #fff;
+    }
+
+    /* Phrase list */
+    #phrase-list { display: flex; flex-direction: column; gap: 14px; max-width: 900px; margin: 0 auto; }
+
+    .phrase-card {
+      background: #112060;
+      border: 1px solid #1e3a8a;
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      transition: border-color 0.2s;
+    }
+    .phrase-card:hover { border-color: #3b82f6; }
+
+    .phrase-text-block { flex: 1; }
+    .phrase-ja {
+      font-size: 17px;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+    .phrase-trans {
+      font-size: 16px;
+      color: #86efac;
+      line-height: 1.5;
+    }
+    .phrase-trans.no-trans { color: #64748b; font-style: italic; }
+
+    .detail-btn {
+      background: linear-gradient(135deg, #166534, #15803d);
+      border: 2px solid #22c55e;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .detail-btn:hover {
+      background: linear-gradient(135deg, #15803d, #16a34a);
+      transform: translateY(-1px);
+    }
+    .detail-btn:disabled {
+      background: #1e3a8a;
+      border-color: #3b82f6;
+      color: #64748b;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #93c5fd;
+      font-size: 18px;
+      padding: 60px 20px;
+      opacity: 0.7;
+    }
+
+    /* ===== DIRECT INPUT SCREEN ===== */
+    #direct-input-area {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    #direct-input-area p {
+      color: #93c5fd;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+    #direct-textarea {
+      width: 100%;
+      min-height: 120px;
+      background: #112060;
+      border: 2px solid #1e3a8a;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 18px;
+      padding: 16px;
+      resize: vertical;
+      font-family: inherit;
+      line-height: 1.6;
+    }
+    #direct-textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    #direct-lang-select {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .direct-lang-btn {
+      background: #1e3a8a;
+      border: 2px solid #3b82f6;
+      color: #93c5fd;
+      font-size: 16px;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .direct-lang-btn.active {
+      background: #166534;
+      border-color: #22c55e;
+      color: #fff;
+    }
+    #direct-result {
+      margin-top: 20px;
+      background: #112060;
+      border: 1px solid #1e3a8a;
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    #direct-result.show { display: block; }
+    #direct-result .dr-label {
+      color: #86efac;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+      margin-top: 14px;
+    }
+    #direct-result .dr-label:first-child { margin-top: 0; }
+    #direct-result .dr-text {
+      font-size: 17px;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+    #copy-btn {
+      margin-top: 16px;
+      background: #166534;
+      border: 2px solid #22c55e;
+      color: #fff;
+      font-size: 16px;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #copy-btn:hover { background: #15803d; }
+
+    /* ===== MODAL ===== */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    #modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+
+    #modal-box {
+      background: #0f1e5c;
+      border: 2px solid #3b82f6;
+      border-radius: 20px;
+      max-width: 750px;
+      width: 100%;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+      margin: auto;
+    }
+
+    #modal-close {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      background: #1e3a8a;
+      border: 1px solid #3b82f6;
+      color: #fff;
+      font-size: 22px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    #modal-close:hover { background: #c0392b; border-color: #e74c3c; }
+
+    .modal-section {
+      margin-bottom: 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #1e3a8a;
+    }
+    .modal-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .modal-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: #22c55e;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .modal-ja { font-size: 19px; font-weight: 700; color: #fff; line-height: 1.7; }
+    .modal-trans { font-size: 18px; color: #86efac; line-height: 1.7; }
+    .modal-literal { font-size: 16px; color: #bfdbfe; line-height: 1.7; font-style: italic; }
+    .modal-kata { font-size: 17px; color: #fde68a; line-height: 1.7; letter-spacing: 0.05em; }
+    .modal-phonetic { font-size: 15px; color: #a5b4fc; line-height: 1.7; font-family: 'Courier New', monospace; }
+
+    /* Word table */
+    .word-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .word-table th {
+      background: #1a2a6c;
+      color: #93c5fd;
+      font-size: 13px;
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 700;
+    }
+    .word-table td {
+      padding: 10px 12px;
+      font-size: 15px;
+      border-bottom: 1px solid #1e3a8a;
+      vertical-align: top;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .word-table tr:last-child td { border-bottom: none; }
+    .word-table td:first-child { color: #fde68a; font-weight: 700; white-space: nowrap; }
+    .word-table td:nth-child(2) { color: #f9a8d4; white-space: nowrap; }
+
+    .nuance-text {
+      font-size: 15px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      background: #0a1840;
+      border-left: 3px solid #22c55e;
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 8px;
+    }
+
+    /* ===== ALTERNATIVE TRANSLATIONS ===== */
+    #m-alternatives { display: none; }
+    .alt-toggle-btn {
+      background: #1e3a8a;
+      border: 1px solid #3b82f6;
+      color: #93c5fd;
+      font-size: 14px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: all 0.2s;
+    }
+    .alt-toggle-btn:hover { background: #2d4fa0; color: #fff; }
+    .alt-item {
+      background: #071a50;
+      border: 1px solid #1e3a8a;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .alt-item:last-child { margin-bottom: 0; }
+    .alt-item .modal-label { color: #f59e0b; }
+    .alt-item .nuance-text { border-left-color: #f59e0b; }
+    .alt-body { display: none; margin-top: 10px; }
+    .alt-body.open { display: block; }
+
+    /* ===== DROPDOWN ROWS ===== */
+    .phrase-rows-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 720px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .phrase-row {
+      background: #112060;
+      border: 1px solid #1e3a8a;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      transition: border-color 0.2s;
+    }
+    .phrase-row:hover { border-color: #3b82f6; }
+
+    .phrase-row-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 14px;
+    }
+
+    .phrase-dropdown-wrapper {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+    }
+
+    .phrase-dropdown-btn {
+      width: 100%;
+      background: #0d1d5c;
+      border: 2px solid #1e3a8a;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 16px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.2s, background 0.2s;
+      font-family: inherit;
+    }
+    .phrase-dropdown-btn:hover { border-color: #3b82f6; background: #112060; }
+    .phrase-dropdown-btn.open { border-color: #22c55e; background: #112060; }
+
+    .phrase-dropdown-text {
+      flex: 1;
+      color: #64748b;
+      font-style: italic;
+      white-space: normal;
+      word-break: break-all;
+      overflow-wrap: break-word;
+      line-height: 1.55;
+    }
+    .phrase-dropdown-text.selected { color: #e2e8f0; font-style: normal; }
+
+    .phrase-dropdown-arrow {
+      font-size: 11px;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .phrase-dropdown-btn.open .phrase-dropdown-arrow { transform: rotate(180deg); }
+
+    .phrase-dropdown-list {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #0f1e5c;
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      z-index: 200;
+      max-height: 340px;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .phrase-dropdown-list.open { display: block; }
+
+    .phrase-option {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #1e3a8a;
+      color: #e2e8f0;
+      font-size: 15px;
+      padding: 12px 16px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      line-height: 1.55;
+      white-space: normal;
+      word-break: break-all;
+      overflow-wrap: break-word;
+      transition: background 0.15s;
+    }
+    .phrase-option:last-child { border-bottom: none; }
+    .phrase-option:hover { background: #1a2a6c; color: #fff; }
+    .phrase-option.selected-opt { background: #166534; color: #fff; }
+
+    .phrase-translation-box {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid #1e3a8a;
+    }
+    .phrase-translation-box.show { display: block; }
+    .trans-label {
+      font-size: 12px;
+      color: #22c55e;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+    .trans-text {
+      font-size: 16px;
+      color: #86efac;
+      line-height: 1.6;
+      white-space: normal;
+      word-break: break-all;
+      overflow-wrap: break-word;
+    }
+    .trans-text.no-trans { color: #64748b; font-style: italic; }
+
+    /* 詳細・削除ボタン共通 */
+    .phrase-row-header .detail-btn,
+    .delete-btn {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .delete-btn {
+      background: #7f1d1d;
+      border: 2px solid #ef4444;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      padding: 0;
+      line-height: 1;
+    }
+    .delete-btn:hover { background: #991b1b; border-color: #f87171; transform: scale(1.05); }
+
+    .add-row-btn {
+      display: block;
+      background: #0d1d5c;
+      border: 2px dashed #1e3a8a;
+      color: #64748b;
+      font-size: 16px;
+      padding: 14px 32px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      font-family: inherit;
+    }
+    .add-row-btn:hover { background: #1a2a6c; color: #93c5fd; border-color: #3b82f6; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      .cat-btn { font-size: 22px; padding: 30px 16px; }
+      .cat-btn .cat-icon { font-size: 28px; }
+      #modal-box { padding: 20px; }
+      .lang-tab { font-size: 16px; padding: 10px 18px; min-width: 90px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="app-header">
+  <button id="back-btn" class="hidden" onclick="goHome()">&#8592; 戻る</button>
+  <h1>&#128642; 鉄道外国語案内システム</h1>
+</header>
+
+<!-- HOME SCREEN -->
+<div id="screen-home" class="screen active">
+  <p id="home-title">案内カテゴリーを選択してください</p>
+  <div id="category-grid">
+    <button class="cat-btn" onclick="showCategory('出札')">
+      <span class="cat-icon">&#127915;</span>出札
+    </button>
+    <button class="cat-btn" onclick="showCategory('改札')">
+      <span class="cat-icon">&#128681;</span>改札
+    </button>
+    <button class="cat-btn" onclick="showCategory('Suica')">
+      <span class="cat-icon">&#128179;</span>Suica
+    </button>
+    <button class="cat-btn" onclick="showCategory('その他')">
+      <span class="cat-icon">&#128218;</span>その他
+    </button>
+    <button class="cat-btn full-width" onclick="showDirectInput()">
+      <span class="cat-icon">&#9999;</span>直接入力
+    </button>
+  </div>
+</div>
+
+<!-- CATEGORY SCREEN -->
+<div id="screen-category" class="screen">
+  <div id="cat-title">カテゴリー</div>
+  <div id="lang-tabs">
+    <button class="lang-tab active" onclick="setLang('en')">&#127468;&#127463; 英語</button>
+    <button class="lang-tab" onclick="setLang('zh')">&#127464;&#127475; 中国語</button>
+    <button class="lang-tab" onclick="setLang('ko')">&#127472;&#127479; 韓国語</button>
+  </div>
+  <div id="phrase-list"></div>
+</div>
+
+<!-- DIRECT INPUT SCREEN -->
+<div id="screen-direct" class="screen">
+  <div id="direct-input-area">
+    <div id="cat-title-direct" style="font-size:24px;font-weight:700;text-align:center;margin-bottom:20px;color:#86efac;">直接入力</div>
+    <p>案内したい日本語の文を入力してください。</p>
+    <textarea id="direct-textarea" placeholder="例：この電車は各駅停車です。次の急行は3分後に参ります。"></textarea>
+    <div id="direct-lang-select">
+      <button class="direct-lang-btn active" onclick="setDirectLang('en', this)">&#127468;&#127463; 英語</button>
+      <button class="direct-lang-btn" onclick="setDirectLang('zh', this)">&#127464;&#127475; 中国語</button>
+      <button class="direct-lang-btn" onclick="setDirectLang('ko', this)">&#127472;&#127479; 韓国語</button>
+    </div>
+    <div style="margin-top:16px;">
+      <button class="detail-btn" style="font-size:18px;padding:14px 36px;" onclick="showDirectResult()">&#128269; この文を使う</button>
+    </div>
+    <div id="direct-result">
+      <div class="dr-label">入力された日本語</div>
+      <div class="dr-text" id="dr-ja"></div>
+      <div class="dr-label" id="dr-lang-label">表示言語</div>
+      <div class="dr-text" id="dr-trans-note"></div>
+      <button id="copy-btn" onclick="copyDirectText()">&#128203; テキストをコピー</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="modal-overlay" onclick="closeModalOnOverlay(event)">
+  <div id="modal-box">
+    <button id="modal-close" onclick="closeModal()" title="閉じる">&times;</button>
+
+    <div class="modal-section">
+      <div class="modal-label">&#127462;&#127471; 日本語</div>
+      <div class="modal-ja" id="m-ja"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label" id="m-lang-label">&#127468;&#127463; 英語訳</div>
+      <div class="modal-trans" id="m-trans"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">&#128279; 意訳しない直訳</div>
+      <div class="modal-literal" id="m-literal"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">&#128483; カタカナ発音</div>
+      <div class="modal-kata" id="m-kata"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">&#127925; 発音記号</div>
+      <div class="modal-phonetic" id="m-phonetic"></div>
+    </div>
+
+    <div class="modal-section" id="m-words-section">
+      <div class="modal-label">&#128218; 単語・語句・用法の説明</div>
+      <table class="word-table">
+        <thead>
+          <tr>
+            <th>語句</th>
+            <th>読み方</th>
+            <th>意味・用法</th>
+          </tr>
+        </thead>
+        <tbody id="m-words-body"></tbody>
+      </table>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">&#128161; ニュアンスの説明</div>
+      <div class="nuance-text" id="m-nuance"></div>
+    </div>
+
+    <div class="modal-section" id="m-alternatives">
+      <div class="modal-label">&#128260; 代替訳（より簡潔な表現）</div>
+      <div id="m-alt-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DATA
+   ========================================================= */
+const PHRASES = {
+  出札: [
+    {
+      japanese: "この経路は京成線を利用する経路です。京成線は向かい側です。",
+      translations: {
+        en: {
+          text: "This route uses the Keisei Line. The Keisei Line is on the other side.",
+          literal: "この　経路は　使います　京成線を。 京成線は　あります　向かい側に。",
+          katakana: "ディス　ルート　ユーズィズ　ザ　ケイセイ　ライン。ザ　ケイセイ　ライン　イズ　オン　ジ　アザ　サイド。",
+          phonetic: "/ðɪs/ /ruːt/ /ˈjuː.zɪz/ /ðə/ /ˈkeɪ.seɪ/ /laɪn/ . /ðə/ /ˈkeɪ.seɪ/ /laɪn/ /ɪz/ /ɒn/ /ði/ /ˈʌ.ðər/ /saɪd/",
+          words: [
+            ["route", "ルート", "経路・道筋。交通機関での移動経路全体を指す。日本語の「ルート」と同源。"],
+            ["uses", "ユーズィズ", "useの三人称単数現在形。主語がThis route（単数）なので語尾に-sが付く。"],
+            ["the other side", "ジ アザ サイド", "「向かい側・反対側」の意。the＋母音の前は「ジ」、子音の前は「ザ」と発音する。"],
+            ["Keisei Line", "ケイセイ ライン", "固有名詞はそのままローマ字化。「Line」を付けて路線であることを示す。"]
+          ],
+          nuance: "This routeは「この経路」。\"uses\"は「利用する」で三単現のs付き。\"The Keisei Line is on the other side.\"は「京成線は向かい側にあります」という位置を伝える文。\"on the other side\"で「向こう側に」。向かい側を示す際は 'across from here'（ここの向かい）とも言い換えられる。",
+          alternatives: null
+        },
+        zh: {
+          text: "这条路线使用京成线。京成线在对面。",
+          literal: "この経路（这条路线）は京成線（京成线）を利用（使用）します。京成線（京成线）は向かい側（对面）にあります。",
+          katakana: "ジェー ティアオ ルーシェン シーヨン ジンチェン シェン。ジンチェン シェン ザイ ドゥイミエン。",
+          phonetic: "zhè tiáo lùxiàn shǐyòng jīngchéng xiàn. jīngchéng xiàn zài duìmiàn.",
+          words: [
+            ["这条 (zhè tiáo)", "ジェー ティアオ", "「この〜（本・筋）」の意。条は細長いものを数える助数詞で路線・道路に使う。"],
+            ["路线 (lùxiàn)", "ルーシェン", "路線・ルート。日本語の「経路」にあたる語。路（みち）＋线（せん）。"],
+            ["使用 (shǐyòng)", "シーヨン", "使用する・利用する。日本語と同じ漢字で同じ意味。"],
+            ["对面 (duìmiàn)", "ドゥイミエン", "向かい側・正面。duì（向かい合う）＋miàn（面・側）。"]
+          ],
+          nuance: "中国語では「这条」のように路線を数える助数詞「条（tiáo）」が必要。日本語にはない文法要素。丁寧さを上げるには「请到对面」（お向かいへどうぞ）と添えると自然。",
+          alternatives: null
+        },
+        ko: {
+          text: "이 경로는 케이세이선을 이용하는 경로입니다. 케이세이선은 맞은편입니다.",
+          literal: "この（이）経路（경로）は（는）ケイセイ線（케이세이선）を（을）利用する（이용하는）経路（경로）です（입니다）。ケイセイ線（케이세이선）は（은）向かい側（맞은편）です（입니다）。",
+          katakana: "イ キョンノヌン ケイセイソヌル イヨンハヌン キョンノイムニダ。ケイセイソヌン マジュンピョニムニダ。",
+          phonetic: "i gyeongno-neun keiseiseon-eul iyonghaneun gyeongno-imnida. keiseiseon-eun majunpyeon-imnida.",
+          words: [
+            ["경로 (gyeongno)", "キョンノ", "経路。日本語と同じ漢字語（経路＝경로）で意味も同じ。"],
+            ["이용하다 (iyonghada)", "イヨンハダ", "利用する。「利用」も漢字語（이용）。-하다を付けて動詞にする。"],
+            ["맞은편 (majunpyeon)", "マジュンピョン", "向かい側・正面。固有語で「向き合っている方向」の意味。"],
+            ["입니다 (imnida)", "イムニダ", "〜です。丁寧体の語尾。案内放送・対面サービスで標準的に使う。"]
+          ],
+          nuance: "韓国語の丁寧体「～입니다（imnida）」は公共機関での案内に最適。より口語的な「～이에요」より格調があり、乗客への案内として自然に聞こえる。",
+          alternatives: null
+        }
+      }
+    },
+    {
+      japanese: "京都駅に行くにはまずここから東京駅まで行って、東京駅で新幹線に乗り換えなければなりません。",
+      translations: {
+        en: {
+          text: "To get to Kyoto Station, you first need to go to Tokyo Station from here, and then transfer to the Shinkansen at Tokyo Station.",
+          literal: "京都駅に行くために、あなたはまずここから東京駅へ行き、その後東京駅で新幹線に乗り換える必要があります。",
+          katakana: "トゥ　ゲッ(ト)　トゥ　キョウト　ステイション，ユー　ファースト　ニード　トゥ　ゴウ　トゥ　トウキョウ　ステイション　フロム　ヒア，アンド　ゼン　トランスファー　トゥ　ザ　シンカンセン　アッ(ト)　トウキョウ　ステイション。",
+          phonetic: "/tuː/ /ɡɛt/ /tuː/ /ˈkjoʊ.toʊ/ /ˈsteɪ.ʃən/ /juː/ /fɝːst/ /niːd/ /tuː/ /ɡoʊ/ /tuː/ /ˈtoʊ.kjoʊ/ /ˈsteɪ.ʃən/ /frɒm/ /hɪr/ /ænd/ /ðen/ /trænsˈfɝː/ /tuː/ /ðə/ /ˌʃɪn.kænˈsen/ /æt/ /ˈtoʊ.kjoʊ/ /ˈsteɪ.ʃən/",
+          words: [
+            ["To get to ~", "トゥ ゲット トゥ", "「〜に着くには・行くには」を表す不定詞の副詞的用法。文頭に置いて目的を先に述べる英語らしい構文。"],
+            ["need to ~", "ニード トゥ", "「〜する必要がある」。must より柔らかい必要性の表現で、案内・説明に適している。"],
+            ["transfer to ~", "トランスファー トゥ", "「〜に乗り換える」。change trains（電車を乗り換える）とも言い換えられる。"],
+            ["Shinkansen", "シンカンセン", "新幹線の固有名詞。英語圏でもそのまま通用する国際語になっている。"],
+            ["first … and then ~", "ファースト … アンド ゼン", "「まず〜して、次に〜する」という手順の順序を示す表現。"]
+          ],
+          nuance: "first / then で順序を明確化。\"need to\" は必須ルートを丁寧に示す。'need to'（必要がある）は'must'より柔らかく、'have to'とほぼ同義だが口語的。乗客への説明には'need to'が最もナチュラルに聞こえる。",
+          alternatives: [
+            {
+              text: "First, go to Tokyo Station. Then take the Shinkansen to Kyoto.",
+              literal: "まず東京駅へ行きます。その後、新幹線で京都へ行きます。",
+              katakana: "ファースト，ゴウ　トゥ　トウキョウ　ステイション。ゼン　テイク　ザ　シンカンセン　トゥ　キョウト。",
+              phonetic: "/fɝːst/ /ɡoʊ/ /tuː/ /ˈtoʊ.kjoʊ/ /ˈsteɪ.ʃən/ /ðen/ /teɪk/ /ðə/ /ˌʃɪn.kænˈsen/ /tuː/ /ˈkjoʊ.toʊ/",
+              nuance: "短文で順序を明確化。指差し・案内と相性が良い。"
+            }
+          ]
+        },
+        zh: {
+          text: "要去京都站，您首先需要从这里到东京站，然后在东京站换乘新干线。",
+          literal: "京都駅へ行くには（要去京都站），あなたは（您）まず（首先）ここから（从这里）東京駅まで（到东京站）行く必要があり（需要），それから（然后）東京駅で（在东京站）新幹線に（新干线）乗り換えます（换乘）。",
+          katakana: "ヤオ チュ ジンドゥ ジャン，ニン ショウシェン シュヤオ ツォン ジャーリー ダオ ドンジン ジャン，ランホウ ザイ ドンジン ジャン ファンチョン シンガンシェン。",
+          phonetic: "yào qù jīngdū zhàn, nín shǒuxiān xūyào cóng zhèlǐ dào dōngjīng zhàn, ránhòu zài dōngjīng zhàn huànchéng xīngànxiàn.",
+          words: [
+            ["要 (yào)", "ヤオ", "「〜するには・〜したければ」という条件・意向を表す助動詞。"],
+            ["您 (nín)", "ニン", "「あなた」の敬語形。你（nǐ）の丁寧語。対面案内では必ず您を使う。"],
+            ["换乘 (huànchéng)", "ファンチョン", "乗り換える。换（交換する）＋乘（乗る）。日本語の「乗り換え」と構造が同じ。"],
+            ["新干线 (xīngànxiàn)", "シンガンシェン", "新幹線の中国語訳。新（新しい）＋干线（幹線）。漢字で意味が分かりやすい。"],
+            ["然后 (ránhòu)", "ランホウ", "それから・次に。英語のthenに相当する手順の接続詞。"]
+          ],
+          nuance: "「您」（nín）を使うことで丁寧さが増す。案内の際は必ず您を使うのがマナー。「需要」（xūyào）は「〜する必要がある」で英語のneed toに相当。",
+          alternatives: null
+        },
+        ko: {
+          text: "교토역에 가시려면 먼저 여기서 도쿄역까지 가신 후, 도쿄역에서 신칸센으로 환승하셔야 합니다.",
+          literal: "京都駅へ（교토역에）行かれるには（가시려면）、まず（먼저）ここから（여기서）東京駅まで（도쿄역까지）行かれた後（가신 후）、東京駅で（도쿄역에서）新幹線に（신칸센으로）乗り換えなければなりません（환승하셔야 합니다）。",
+          katakana: "キョトヨゲ カシリョミョン モンジョ ヨギソ トキョヨッカジ カシン フ，トキョヨゲソ シンカンセヌロ ファンスンハショヤ ハムニダ。",
+          phonetic: "gyoto-yeok-e ga-si-ryeo-myeon meon-jeo yeo-gi-seo to-kyo-yeok-kka-ji ga-sin hu, to-kyo-yeok-e-seo sin-kan-sen-eu-ro hwan-seung-ha-syeo-ya ham-ni-da.",
+          words: [
+            ["가시려면 (ga-si-ryeo-myeon)", "カシリョミョン", "「行かれるには」。가다（行く）の尊敬形＋「〜するには」の条件語尾。"],
+            ["먼저 (meonjeo)", "モンジョ", "まず・先に。手順の最初を示す副詞で日本語の「まず」と同じ使い方。"],
+            ["환승 (hwanseung)", "ファンスン", "乗り換え。환（換）＋승（乗）。日本語・中国語と同じ漢字語の構造。"],
+            ["신칸센 (sinkanssen)", "シンカンセン", "新幹線のハングル表記。日本語の発音をそのまま写したもの。"],
+            ["하셔야 합니다 (hasyeoya hamnida)", "ハショヤ ハムニダ", "「〜しなければなりません」の尊敬語丁寧体。乗客への案内の標準表現。"]
+          ],
+          nuance: "韓国語では動詞に尊敬の「-시-（si）」を挿入することで敬語になる（가다→가시다）。公共交通の案内では尊敬語を使うのが必須とされている。",
+          alternatives: null
+        }
+      }
+    },
+    {
+      japanese: "この列車には指定席と自由席の両方があります。",
+      translations: {
+        en: {
+          text: "This train has both reserved and unreserved seats.",
+          literal: "この列車は　持っています　両方　指定された席と　指定されていない席を。",
+          katakana: "ディス　トゥレイン　ハズ　ボウス　リザーヴドゥ　アンド　アンリザーヴドゥ　スィーツ。",
+          phonetic: "/ðɪs/ /treɪn/ /hæz/ /boʊθ/ /rɪˈzɜːrvd/ /ænd/ /ˌʌn.rɪˈzɜːrvd/ /siːts/",
+          words: [],
+          nuance: "both A and B で「AとB両方」。\"reserved seat\" が指定席、\"unreserved seat\" が自由席。英語では指定席をreserved（予約済み）、自由席をunreserved / non-reserved（予約なし）と表現する。",
+          alternatives: null
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "この列車には自由席があります。しかし必ず座れるかはわからないです。",
+      translations: {
+        en: {
+          text: "This train has non-reserved seats. However, a seat is not guaranteed.",
+          literal: "この列車には　自由席があります。しかし　座席は　保証されていません。",
+          katakana: "ディス　トゥレイン　ハズ　ノン・リザーブド　スィーッツ。ハウエヴァー，ア　スィーッ(t)　イズ　ノッ(ト)　ギャランティード。",
+          phonetic: "/ðɪs/ /treɪn/ /hæz/ /nɒn-rɪˈzɝːvd/ /siːts/ /haʊˈɛv.ər/ /ə/ /siːt/ /ɪz/ /nɒt/ /ˈɡær.ən.tiːd/",
+          words: [],
+          nuance: "not guaranteed は確約できないことを丁寧に伝える定番表現。However（しかし）は接続副詞で、前の文に反する情報を追加する際に使う。",
+          alternatives: [
+            {
+              text: "This train has non-reserved seats. You may not get a seat.",
+              literal: "この列車には　自由席があります。あなたは　座れないかもしれません。",
+              katakana: "ディス　トゥレイン　ハズ　ノン・リザーブド　スィーッツ。ユー　メイ　ノッ(ト)　ゲッ(ト)　ア　スィーッ(t)。",
+              phonetic: "/ðɪs/ /treɪn/ /hæz/ /nɒn-rɪˈzɝːvd/ /siːts/ /juː/ /meɪ/ /nɒt/ /ɡɛt/ /ə/ /siːt/",
+              nuance: "短文で事実＋注意。対面案内で誤解が出にくい。\"may not\"（〜ないかもしれない）は可能性の否定で、柔らかい警告表現。"
+            }
+          ]
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "しかし、自由席は座れる確約はできません。",
+      translations: {
+        en: {
+          text: "However, a seat cannot be guaranteed in the non-reserved section.",
+          literal: "しかし　自由席では　座席は　保証できません。",
+          katakana: "ハウエヴァー，ア　スィーッ(t)　キャノッ(ト)　ビー　ギャランティード　イン　ザ　ノン・リザーブド　セクション。",
+          phonetic: "/haʊˈɛv.ər/ /ə/ /siːt/ /ˈkæn.ɒt/ /biː/ /ˈɡær.ən.tiːd/ /ɪn/ /ðə/ /nɒn-rɪˈzɝːvd/ /ˈsɛk.ʃən/",
+          words: [],
+          nuance: "cannot be guaranteed は制度上の制限を丁寧に表す公式表現。受動態（be guaranteed）を使うことで、主語に責任を帰さず制度の問題として客観的に伝えられる。",
+          alternatives: [
+            {
+              text: "However, there is no seat guarantee for non-reserved seats.",
+              literal: "しかし　自由席には　座席の保証は　ありません。",
+              katakana: "ハウエヴァー，ゼア　イズ　ノウ　スィーッ(t)　ギャランティー　フォー　ノン・リザーブド　スィーッツ。",
+              phonetic: "/haʊˈɛv.ər/ /ðer/ /ɪz/ /noʊ/ /siːt/ /ˌɡær.ənˈtiː/ /fɔːr/ /nɒn-rɪˈzɝːvd/ /siːts/",
+              nuance: "短く明確。料金説明の締めに最適。there is no + 名詞 で「〜がない」を端的に表す。"
+            }
+          ]
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "長野行きの列車には2種類あります。自由席と指定席がある列車と、全席指定席の列車があります。",
+      translations: {
+        en: {
+          text: "There are two types of trains to Nagano. Some trains have non-reserved and reserved seats. Other trains are reserved-seat only.",
+          literal: "長野行きの列車は2種類あります。自由席と指定席がある列車と、全席指定席の列車です。",
+          katakana: "ゼア　アー　トゥー　タイプス　オブ　トゥレインズ　トゥ　ナガノ。サム　トゥレインズ　ハヴ　ノン・リザーブド　アンド　リザーブド　スィーッツ。アザー　トゥレインズ　アー　リザーブド・スィーッツ　オンリー。",
+          phonetic: "/ðer/ /ɑːr/ /tuː/ /taɪps/ /əv/ /treɪnz/ /tuː/ /nɑːˈɡɑː.noʊ/ /ˈsʌm/ /treɪnz/ /hæv/ /nɒn-rɪˈzɝːvd/ /ænd/ /rɪˈzɝːvd/ /siːts/ /ˈʌð.ər/ /treɪnz/ /ɑːr/ /rɪˈzɝːvd/ /siːts/ /ˈoʊn.li/",
+          words: [],
+          nuance: "短文で分類説明。次の「どちらにしますか？」につなげやすい。Some trains ... Other trains の対比で「一部の列車」と「他の列車」を分かりやすく区別できる。",
+          alternatives: null
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "この列車は全席指定席で自由席がありません。この列車の指定席は満席なので、どうしてもこの列車に乗るのでしたらデッキに立って乗車することになります。",
+      translations: {
+        en: {
+          text: "This train has reserved seats only. There are no non-reserved seats. All reserved seats on this train are fully booked. If you still want to take this train, you will need to stand in the deck.",
+          literal: "この列車は　指定席のみです。自由席は　ありません。指定席は　すべて満席です。もし　それでも　この列車に乗るなら，デッキで　立つ必要があります。",
+          katakana: "ディス　トゥレイン　ハズ　リザーブド　スィーッツ　オンリー。ゼア　アー　ノウ　ノン・リザーブド　スィーッツ。オール　リザーブド　スィーッツ　オン　ディス　トゥレイン　アー　フリー　ブックト。イフ　ユー　スティル　ウォント　トゥ　テイク　ディス　トゥレイン，ユー　ウィル　ニード　トゥ　スタンド　イン　ザ　デッキ。",
+          phonetic: "/ðɪs/ /treɪn/ /hæz/ /rɪˈzɝːvd/ /siːts/ /ˈoʊn.li/ /ðer/ /ɑːr/ /noʊ/ /nɒn-rɪˈzɝːvd/ /siːts/ /ɔːl/ /rɪˈzɝːvd/ /siːts/ /ɑːr/ /ˈfʊl.i/ /bʊkt/ /ɪf/ /juː/ /stɪl/ /wɒnt/ /tuː/ /teɪk/ /ðɪs/ /treɪn/ /juː/ /wɪl/ /niːd/ /tuː/ /stænd/ /ɪn/ /ðə/ /dek/",
+          words: [],
+          nuance: "全席指定→満席→結果の順。事実説明型でクレーム防止。\"fully booked\"は「満席」の定番表現。\"stand in the deck\"の\"deck\"は乗降口付近の立ち席スペースを指す鉄道用語。",
+          alternatives: [
+            {
+              text: "This train is reserved-seat only. There are no non-reserved seats. All seats are full. If you take this train, you must stand in the deck.",
+              literal: "この列車は　全席指定です。自由席は　ありません。全て満席です。乗る場合は　デッキで　立ちます。",
+              katakana: "ディス　トゥレイン　イズ　リザーブド・スィーッツ　オンリー。ゼア　アー　ノウ　ノン・リザーブド　スィーッツ。オール　スィーッツ　アー　フル。イフ　ユー　テイク　ディス　トゥレイン，ユー　マスト　スタンド　イン　ザ　デッキ。",
+              phonetic: "/ðɪs/ /treɪn/ /ɪz/ /rɪˈzɝːvd/ /siːts/ /ˈoʊn.li/ /ðer/ /ɑːr/ /noʊ/ /nɒn-rɪˈzɝːvd/ /siːts/ /ɔːl/ /siːts/ /ɑːr/ /fʊl/ /ɪf/ /juː/ /teɪk/ /ðɪs/ /treɪn/ /juː/ /mʌst/ /stænd/ /ɪn/ /ðə/ /dek/",
+              nuance: "短文で事実を積み上げる実戦英語。混雑時に最強。\"must stand\"（立たなければならない）は\"will need to stand\"より断定的で緊急時・混雑時向き。"
+            }
+          ]
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "座席が空いていなければ、立って乗車することになります。",
+      translations: {
+        en: {
+          text: "If no seats are available, you will need to stand.",
+          literal: "もし　座席が　利用可能でなければ，あなたは　立つ必要があります。",
+          katakana: "イフ　ノウ　スィーッツ　アー　アヴェイラブル，ユー　ウィル　ニード　トゥ　スタンド。",
+          phonetic: "/ɪf/ /noʊ/ /siːts/ /ɑːr/ /əˈveɪ.lə.bəl/ /juː/ /wɪl/ /niːd/ /tuː/ /stænd/",
+          words: [],
+          nuance: "条件節（If）＋結果。\"will need to\" は丁寧で公式向き。\"available\"（利用可能な）は座席・サービスの利用可否を表す汎用語。",
+          alternatives: [
+            {
+              text: "If there are no seats, you must stand.",
+              literal: "もし　座席が　なければ，あなたは　立たなければなりません。",
+              katakana: "イフ　ゼア　アー　ノウ　スィーッツ，ユー　マスト　スタンド。",
+              phonetic: "/ɪf/ /ðer/ /ɑːr/ /noʊ/ /siːts/ /juː/ /mʌst/ /stænd/",
+              nuance: "短く断定的。混雑時・事前注意に最適。"
+            }
+          ]
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "今は日本の長期休暇期間のため、指定席は混雑しています。ご希望の時間の列車は満席です。この列車に乗りたければ3時間デッキに立ったまま乗車することになります。",
+      translations: {
+        en: {
+          text: "Due to the holiday season in Japan, reserved seats are very crowded. The train at your preferred time is fully booked. If you take this train, you will need to stand in the deck for about three hours.",
+          literal: "日本の休暇シーズンのため、指定席は混雑しています。希望の時間の列車は満席です。乗る場合は約3時間デッキで立つ必要があります。",
+          katakana: "デュー　トゥ　ザ　ホリデイ　スィーズン　イン　ジャパン，リザーブド　スィーッツ　アー　ヴェリー　クラウディッド。ザ　トゥレイン　アット　ユア　プリファード　タイム　イズ　フリー　ブックト。イフ　ユー　テイク　ディス　トゥレイン，ユー　ウィル　ニード　トゥ　スタンド　イン　ザ　デック　フォー　アバウト　スリー　アワーズ。",
+          phonetic: "/djuː/ /tuː/ /ðə/ /ˈhɒl.ɪ.deɪ/ /ˈsiː.zən/ /ɪn/ /dʒəˈpæn/ /rɪˈzɝːvd/ /siːts/ /ɑːr/ /ˈver.i/ /ˈkraʊ.dɪd/ /ðə/ /treɪn/ /æt/ /jʊr/ /prɪˈfɝːd/ /taɪm/ /ɪz/ /ˈfʊl.i/ /bʊkt/ /ɪf/ /juː/ /teɪk/ /ðɪs/ /treɪn/ /juː/ /wɪl/ /niːd/ /tuː/ /stænd/ /ɪn/ /ðə/ /dek/ /fɔːr/ /əˈbaʊt/ /θriː/ /ˈaʊ.ərz/",
+          words: [],
+          nuance: "理由→現状→結果の順。公式説明・クレーム防止向き。\"Due to\"（〜のため）は理由を述べる際の丁寧な書き言葉表現。\"your preferred time\"（ご希望の時間）は乗客の意向を尊重した丁寧な言い回し。",
+          alternatives: null
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "新幹線への乗り換えは、東京駅と品川駅どちらでなさいますか？",
+      translations: {
+        en: {
+          text: "Which station will you transfer to the Shinkansen, Tokyo or Shinagawa?",
+          literal: "どの駅で　あなたは　乗り換えますか　新幹線に、　東京か品川か？",
+          katakana: "ウィッチ　ステイション　ウィル　ユー　トランスファー　トゥ　ザ　シンカンセン，　トウキョウ　オァ　シナガワ？",
+          phonetic: "/wɪtʃ/ /ˈsteɪ.ʃən/ /wɪl/ /juː/ /ˈtræns.fɜːr/ /tuː/ /ðə/ /ˈʃɪn.kæn.sen/ , /ˈtoʊ.kjoʊ/ /ɔːr/ /ˌʃɪ.nəˈɡɑː.wə/",
+          words: [],
+          nuance: "Which station で「どちらの駅」。\"will you transfer to the Shinkansen\" で「新幹線に乗り換えますか」。\"Tokyo or Shinagawa?\" で選択肢を提示。疑問文＋選択肢という構造で外国語話者にも答えやすい。",
+          alternatives: null
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "品川駅の方が東京駅より乗り換えは簡単です。",
+      translations: {
+        en: {
+          text: "Shinagawa Station is easier than Tokyo Station for transfer.",
+          literal: "品川駅は　より簡単です　東京駅より　乗り換えのために。",
+          katakana: "シナガワ　ステイション　イズ　イージア　ザン　トウキョウ　ステイション　フォァ　トランスファー。",
+          phonetic: "/ˌʃɪn.əˈɡɑː.wə/ /ˈsteɪ.ʃən/ /ɪz/ /ˈiː.zi.ər/ /ðæn/ /ˈtoʊ.kjoʊ/ /ˈsteɪ.ʃən/ /fɔːr/ /ˈtræns.fɜːr/",
+          words: [],
+          nuance: "easier than は比較表現で「〜より簡単」。\"for transfer\" で「乗り換えについて」の意味を補足。比較級（easy→easier）＋than の基本構文。",
+          alternatives: null
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "指定席を利用するなら品川駅での乗り換えが便利です。",
+      translations: {
+        en: {
+          text: "If you use a reserved seat, transfer at Shinagawa Station is more convenient.",
+          literal: "もし　あなたが　使うなら　指定席を、　乗り換えは　品川駅で　より便利です。",
+          katakana: "イフ　ユー　ユーズ　ア　リザーヴド　スィート，　トランスファー　アッ（ト）　シナガワ　ステイション　イズ　モァ　コンヴィニエンッ（ト）。",
+          phonetic: "/ɪf/ /juː/ /juːz/ /ə/ /rɪˈzɜːrvd/ /siːt/ , /ˈtræns.fɜːr/ /æt/ /ˌʃɪn.əˈɡɑː.wə/ /ˈsteɪ.ʃən/ /ɪz/ /mɔːr/ /kənˈviː.ni.ənt/",
+          words: [],
+          nuance: "reserved seat は「指定席」。\"If you use ...\" で条件を表し、\"transfer at Shinagawa Station is more convenient\" で比較を示す。more convenient（より便利）はconvenientの比較級で2音節以上なのでmoreを使う。",
+          alternatives: null
+        },
+        zh: null,
+        ko: null
+      }
+    },
+    {
+      japanese: "自由席を利用するのでしたら始発駅の東京駅の方が座席を確保しやすいです。",
+      translations: {
+        en: {
+          text: "If you use a non-reserved seat, Tokyo Station is better to get a seat because it is the first station.",
+          literal: "もし　あなたが　使うなら　自由席を、　東京駅は　より良いです　座席を確保するために、　なぜなら　それは　始発駅だからです。",
+          katakana: "イフ　ユー　ユーズ　ア　ノンリザーヴド　スィート，　トウキョウ　ステイション　イズ　ベラー　トゥ　ゲッ（ト）　ア　スィート，　ビコーズ　イッ（ト）　イズ　ザ　ファース（ト）　ステイション。",
+          phonetic: "/ɪf/ /juː/ /juːz/ /ə/ /ˌnɒn.rɪˈzɜːrvd/ /siːt/ , /ˈtoʊ.kjoʊ/ /ˈsteɪ.ʃən/ /ɪz/ /ˈbet.ər/ /tə/ /ɡet/ /ə/ /siːt/ , /bɪˈkɔːz/ /ɪt/ /ɪz/ /ðə/ /fɜːrst/ /ˈsteɪ.ʃən/",
+          words: [],
+          nuance: "non-reserved seat は自由席。\"Tokyo Station is better to get a seat\" は「座席を確保するのに東京駅の方が良い」。\"because it is the first station\" で「始発駅だから」と理由を補足。始発駅であれば乗客が少なく着席しやすいという実務的な案内。",
+          alternatives: null
+        },
+        zh: null,
+        ko: null
+      }
+    }
+  ],
+  改札: [],
+  Suica: [],
+  その他: [],
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let currentCategory = null;
+let currentLang = 'en';
+let directLang = 'en';
+let rowSelections = []; // null = 未選択, number = 選択中のフレーズindex
+const DEFAULT_ROW_COUNT = 4;
+
+const LANG_LABELS = {
+  en: '&#127468;&#127463; 英語訳',
+  zh: '&#127464;&#127475; 中国語訳',
+  ko: '&#127472;&#127479; 韓国語訳'
+};
+const LANG_NAMES = { en: '英語', zh: '中国語', ko: '韓国語' };
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const isHome = id === 'screen-home';
+  document.getElementById('back-btn').classList.toggle('hidden', isHome);
+}
+
+function goHome() {
+  showScreen('screen-home');
+  currentCategory = null;
+}
+
+function showCategory(cat) {
+  currentCategory = cat;
+  currentLang = 'en';
+  rowSelections = new Array(DEFAULT_ROW_COUNT).fill(null);
+  document.getElementById('cat-title').textContent = cat;
+  updateLangTabs('en');
+  renderPhraseList();
+  showScreen('screen-category');
+}
+
+function showDirectInput() {
+  document.getElementById('direct-result').classList.remove('show');
+  document.getElementById('direct-textarea').value = '';
+  showScreen('screen-direct');
+}
+
+/* =========================================================
+   LANGUAGE TABS
+   ========================================================= */
+function setLang(lang) {
+  currentLang = lang;
+  updateLangTabs(lang);
+  // 選択状態を保持したまま再描画
+  const phrases = PHRASES[currentCategory] || [];
+  if (phrases.length === 0) {
+    renderPhraseList();
+  } else {
+    renderDropdownRows();
+  }
+}
+
+function updateLangTabs(lang) {
+  document.querySelectorAll('.lang-tab').forEach(btn => btn.classList.remove('active'));
+  const tabs = document.querySelectorAll('.lang-tab');
+  const map = { en: 0, zh: 1, ko: 2 };
+  if (tabs[map[lang]]) tabs[map[lang]].classList.add('active');
+}
+
+/* =========================================================
+   PHRASE LIST RENDER (ドロップダウン形式)
+   ========================================================= */
+function renderPhraseList() {
+  const container = document.getElementById('phrase-list');
+  const phrases = PHRASES[currentCategory] || [];
+
+  if (phrases.length === 0) {
+    container.innerHTML = '<div class="empty-msg">このカテゴリーのデータは準備中です。</div>';
+    return;
+  }
+
+  if (rowSelections.length === 0) {
+    rowSelections = new Array(DEFAULT_ROW_COUNT).fill(null);
+  }
+
+  renderDropdownRows();
+}
+
+function renderDropdownRows() {
+  const phrases = PHRASES[currentCategory] || [];
+  const container = document.getElementById('phrase-list');
+
+  const rowsHtml = rowSelections.map((selIdx, rowIdx) => {
+    const hasSelection = selIdx !== null;
+    const selectedPhrase = hasSelection ? phrases[selIdx] : null;
+    const trans = hasSelection ? selectedPhrase.translations[currentLang] : null;
+    const hasData = !!trans;
+    const transText = hasData ? trans.text : '（このカテゴリーのデータは準備中です）';
+    const hasAlt = hasData && trans.alternatives && trans.alternatives.length > 0;
+    const selectedText = hasSelection ? escHtml(selectedPhrase.japanese) : '日本語文を選択してください';
+
+    const rowOptionsHtml = phrases.map((p, pi) =>
+      `<button class="phrase-option${selIdx === pi ? ' selected-opt' : ''}" onclick="selectPhrase(event, ${rowIdx}, ${pi})">${escHtml(p.japanese)}</button>`
+    ).join('');
+
+    return `
+      <div class="phrase-row" id="phrase-row-${rowIdx}">
+        <div class="phrase-row-header">
+          <div class="phrase-dropdown-wrapper">
+            <button class="phrase-dropdown-btn" id="dropdown-btn-${rowIdx}" onclick="toggleDropdown(event, ${rowIdx})">
+              <span class="phrase-dropdown-text${hasSelection ? ' selected' : ''}">${selectedText}</span>
+              <span class="phrase-dropdown-arrow">▼</span>
+            </button>
+            <div class="phrase-dropdown-list" id="dropdown-list-${rowIdx}">
+              ${rowOptionsHtml}
+            </div>
+          </div>
+          <button class="detail-btn" id="detail-btn-${rowIdx}"
+            onclick="openModal(${selIdx !== null ? selIdx : 0})"
+            ${!hasSelection || !hasData ? 'disabled' : ''}>詳細</button>
+          <button class="delete-btn" onclick="deleteRow(${rowIdx})" title="この行を削除">&#10005;</button>
+        </div>
+        <div class="phrase-translation-box${hasSelection ? ' show' : ''}" id="translation-${rowIdx}">
+          ${hasSelection ? `
+            <div class="trans-label">${LANG_LABELS[currentLang]}</div>
+            <div class="trans-text${!hasData ? ' no-trans' : ''}">${escHtml(transText)}${hasAlt ? ' <span style="color:#f59e0b;font-size:13px;font-style:normal;">＋代替訳あり</span>' : ''}</div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="phrase-rows-container">
+      ${rowsHtml}
+      <button class="add-row-btn" onclick="addRow()">＋ 行を追加</button>
+    </div>
+  `;
+}
+
+function toggleDropdown(e, rowIdx) {
+  e.stopPropagation();
+  const btn = document.getElementById(`dropdown-btn-${rowIdx}`);
+  const list = document.getElementById(`dropdown-list-${rowIdx}`);
+  const isOpen = list.classList.toggle('open');
+  btn.classList.toggle('open', isOpen);
+
+  // 他の行のドロップダウンを閉じる
+  rowSelections.forEach((_, i) => {
+    if (i !== rowIdx) {
+      document.getElementById(`dropdown-btn-${i}`)?.classList.remove('open');
+      document.getElementById(`dropdown-list-${i}`)?.classList.remove('open');
+    }
+  });
+}
+
+function selectPhrase(e, rowIdx, phraseIdx) {
+  e.stopPropagation();
+  rowSelections[rowIdx] = phraseIdx;
+
+  const phrases = PHRASES[currentCategory] || [];
+  const p = phrases[phraseIdx];
+  const trans = p.translations[currentLang];
+  const hasData = !!trans;
+  const transText = hasData ? trans.text : '（このカテゴリーのデータは準備中です）';
+  const hasAlt = hasData && trans.alternatives && trans.alternatives.length > 0;
+
+  // ドロップダウンを閉じる
+  document.getElementById(`dropdown-btn-${rowIdx}`)?.classList.remove('open');
+  document.getElementById(`dropdown-list-${rowIdx}`)?.classList.remove('open');
+
+  // ボタンテキスト更新
+  const btnText = document.querySelector(`#dropdown-btn-${rowIdx} .phrase-dropdown-text`);
+  if (btnText) {
+    btnText.textContent = p.japanese;
+    btnText.classList.add('selected');
+  }
+
+  // 選択状態のスタイル更新
+  const list = document.getElementById(`dropdown-list-${rowIdx}`);
+  if (list) {
+    list.querySelectorAll('.phrase-option').forEach((opt, i) => {
+      opt.classList.toggle('selected-opt', i === phraseIdx);
+    });
+  }
+
+  // 訳文ボックス更新
+  const transBox = document.getElementById(`translation-${rowIdx}`);
+  if (transBox) {
+    transBox.classList.add('show');
+    transBox.innerHTML = `
+      <div class="trans-label">${LANG_LABELS[currentLang]}</div>
+      <div class="trans-text${!hasData ? ' no-trans' : ''}">${escHtml(transText)}${hasAlt ? ' <span style="color:#f59e0b;font-size:13px;font-style:normal;">＋代替訳あり</span>' : ''}</div>
+    `;
+  }
+
+  // 詳細ボタン更新
+  const detailBtn = document.getElementById(`detail-btn-${rowIdx}`);
+  if (detailBtn) {
+    detailBtn.disabled = !hasData;
+    detailBtn.onclick = () => openModal(phraseIdx);
+  }
+}
+
+function addRow() {
+  rowSelections.push(null);
+  renderDropdownRows();
+  // 追加した行までスクロール
+  const rows = document.querySelectorAll('.phrase-row');
+  const lastRow = rows[rows.length - 1];
+  if (lastRow) lastRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function deleteRow(rowIdx) {
+  if (rowSelections.length <= 1) {
+    // 最後の1行は削除せず内容だけリセット
+    rowSelections[0] = null;
+  } else {
+    rowSelections.splice(rowIdx, 1);
+  }
+  renderDropdownRows();
+}
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+function openModal(idx) {
+  const p = PHRASES[currentCategory][idx];
+  const t = p.translations[currentLang];
+  if (!t) return;
+
+  document.getElementById('m-ja').textContent = p.japanese;
+  document.getElementById('m-lang-label').innerHTML = LANG_LABELS[currentLang];
+  document.getElementById('m-trans').textContent = t.text;
+  document.getElementById('m-literal').textContent = t.literal;
+  document.getElementById('m-kata').textContent = t.katakana;
+  document.getElementById('m-phonetic').textContent = t.phonetic;
+
+  // Word table
+  const wordsSection = document.getElementById('m-words-section');
+  const tbody = document.getElementById('m-words-body');
+  if (t.words && t.words.length > 0) {
+    tbody.innerHTML = t.words.map(([w, r, m]) =>
+      `<tr><td>${escHtml(w)}</td><td>${escHtml(r)}</td><td>${escHtml(m)}</td></tr>`
+    ).join('');
+    wordsSection.style.display = '';
+  } else {
+    wordsSection.style.display = 'none';
+  }
+
+  document.getElementById('m-nuance').textContent = t.nuance;
+
+  // Alternatives
+  const altSection = document.getElementById('m-alternatives');
+  if (t.alternatives && t.alternatives.length > 0) {
+    altSection.style.display = '';
+    document.getElementById('m-alt-list').innerHTML = t.alternatives.map((alt, ai) => `
+      <div class="alt-item">
+        <button class="alt-toggle-btn" onclick="toggleAlt(${ai})">&#128260; 代替訳 ${ai + 1}を${document.getElementById ? '表示' : '表示'} ▼</button>
+        <div class="alt-body" id="alt-body-${ai}">
+          <div class="modal-label">代替訳</div>
+          <div class="modal-trans">${escHtml(alt.text)}</div>
+          <div class="modal-label" style="margin-top:10px;">直訳</div>
+          <div class="modal-literal">${escHtml(alt.literal)}</div>
+          <div class="modal-label" style="margin-top:10px;">カタカナ発音</div>
+          <div class="modal-kata">${escHtml(alt.katakana)}</div>
+          <div class="modal-label" style="margin-top:10px;">発音記号</div>
+          <div class="modal-phonetic">${escHtml(alt.phonetic)}</div>
+          <div class="nuance-text">${escHtml(alt.nuance)}</div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    altSection.style.display = 'none';
+  }
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function toggleAlt(idx) {
+  const body = document.getElementById(`alt-body-${idx}`);
+  const btn = body.previousElementSibling;
+  const isOpen = body.classList.toggle('open');
+  btn.textContent = (isOpen ? '▲ 閉じる' : '▼ 代替訳 ' + (idx + 1) + 'を表示');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+/* =========================================================
+   DIRECT INPUT
+   ========================================================= */
+function setDirectLang(lang, btn) {
+  directLang = lang;
+  document.querySelectorAll('.direct-lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showDirectResult() {
+  const text = document.getElementById('direct-textarea').value.trim();
+  if (!text) {
+    alert('日本語の文を入力してください。');
+    return;
+  }
+  document.getElementById('dr-ja').textContent = text;
+  document.getElementById('dr-lang-label').innerHTML = LANG_LABELS[directLang] + ' での案内';
+  document.getElementById('dr-trans-note').innerHTML =
+    `入力したテキストを${LANG_NAMES[directLang]}に翻訳して表示するには、テキストをコピーして翻訳サービス（Google翻訳等）にペーストしてください。`;
+  document.getElementById('direct-result').classList.add('show');
+}
+
+function copyDirectText() {
+  const text = document.getElementById('direct-textarea').value.trim();
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ コピーしました！';
+    setTimeout(() => { btn.textContent = '📋 テキストをコピー'; }, 2000);
+  }).catch(() => {
+    alert('コピーできませんでした。手動で選択してコピーしてください。');
+  });
+}
+
+/* =========================================================
+   UTILS
+   ========================================================= */
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ドロップダウン外クリックで全閉じ
+document.addEventListener('click', () => {
+  rowSelections.forEach((_, i) => {
+    document.getElementById(`dropdown-btn-${i}`)?.classList.remove('open');
+    document.getElementById(`dropdown-list-${i}`)?.classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>

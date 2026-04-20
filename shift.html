@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>シフト管理カレンダー</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: sans-serif;
+      background-color: #f0f4f8;
+      padding: 24px;
+      margin: 0;
+    }
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 16px;
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .nav-bar button {
+      padding: 8px 18px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .nav-bar button:hover { background-color: #2980b9; }
+    .nav-bar h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #2c3e50;
+      min-width: 160px;
+      text-align: center;
+    }
+    .top-links {
+      margin-bottom: 20px;
+    }
+    .top-links a {
+      color: #3498db;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .top-links a:hover { text-decoration: underline; }
+
+    /* Calendar */
+    .calendar {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background-color: #3498db;
+    }
+    .weekdays div {
+      color: white;
+      text-align: center;
+      padding: 10px 0;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .weekdays div:first-child { color: #ffcccc; }
+    .weekdays div:last-child  { color: #cce0ff; }
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-left: 1px solid #e0e0e0;
+      border-top: 1px solid #e0e0e0;
+    }
+    .day-cell {
+      border-right: 1px solid #e0e0e0;
+      border-bottom: 1px solid #e0e0e0;
+      min-height: 110px;
+      padding: 6px;
+      cursor: pointer;
+      vertical-align: top;
+      position: relative;
+      transition: background 0.15s;
+    }
+    .day-cell:hover { background-color: #f0f8ff; }
+    .day-cell.empty {
+      background-color: #fafafa;
+      cursor: default;
+    }
+    .day-cell.today .day-num {
+      background-color: #3498db;
+      color: white;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .day-num {
+      font-size: 13px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 4px;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .day-cell:nth-child(7n+1) .day-num { color: #e74c3c; }
+    .day-cell:nth-child(7n)   .day-num { color: #2980b9; }
+    .day-cell.today .day-num  { color: white !important; }
+
+    .shift-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .shift-chip {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background-color: #d5f5e3;
+      color: #1a5c37;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shift-chip.parttime {
+      background-color: #fef9e7;
+      color: #7d6608;
+    }
+    .more-label {
+      font-size: 11px;
+      color: #999;
+      margin-top: 2px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 10px;
+      padding: 28px;
+      width: 420px;
+      max-width: 95vw;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      position: relative;
+    }
+    .modal h3 {
+      margin: 0 0 16px;
+      color: #2c3e50;
+      font-size: 17px;
+    }
+    .modal label {
+      display: block;
+      font-weight: bold;
+      color: #333;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    .modal select, .modal input[type="time"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .modal-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+    }
+    .modal-actions button {
+      padding: 9px 22px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-add {
+      background-color: #27ae60;
+      color: white;
+    }
+    .btn-add:hover { background-color: #219150; }
+    .btn-close {
+      background-color: #bdc3c7;
+      color: #333;
+    }
+    .btn-close:hover { background-color: #a0a8ad; }
+
+    .shift-list {
+      margin-top: 18px;
+      border-top: 1px solid #eee;
+      padding-top: 12px;
+    }
+    .shift-list h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #555;
+    }
+    .shift-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+    }
+    .shift-entry:last-child { border-bottom: none; }
+    .shift-entry .entry-info { color: #333; }
+    .shift-entry .entry-time { color: #888; font-size: 12px; }
+    .btn-del {
+      padding: 3px 10px;
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-del:hover { background-color: #c0392b; }
+    .no-shift { color: #aaa; font-size: 13px; }
+    .no-staff-warn {
+      color: #e74c3c;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>シフト管理カレンダー</h1>
+  <div class="top-links">
+    <a href="staff.html">← スタッフ一覧へ</a>
+  </div>
+
+  <div class="nav-bar">
+    <button onclick="changeMonth(-1)">&#9664; 前月</button>
+    <h2 id="monthLabel"></h2>
+    <button onclick="changeMonth(1)">次月 &#9654;</button>
+  </div>
+
+  <div class="calendar">
+    <div class="weekdays">
+      <div>日</div><div>月</div><div>火</div><div>水</div>
+      <div>木</div><div>金</div><div>土</div>
+    </div>
+    <div class="days" id="calendarDays"></div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <h3 id="modalTitle"></h3>
+
+      <div id="noStaffWarn" class="no-staff-warn" style="display:none;">
+        スタッフが登録されていません。先に<a href="staff.html">スタッフ一覧</a>でスタッフを追加してください。
+      </div>
+
+      <div id="addForm">
+        <label>スタッフ</label>
+        <select id="staffSelect"></select>
+
+        <label>開始時刻</label>
+        <input type="time" id="startTime" value="09:00">
+
+        <label>終了時刻</label>
+        <input type="time" id="endTime" value="17:00">
+
+        <div class="modal-actions">
+          <button class="btn-add" onclick="addShift()">シフトを追加</button>
+          <button class="btn-close" onclick="closeModal()">閉じる</button>
+        </div>
+      </div>
+
+      <div class="shift-list">
+        <h4>登録済みシフト</h4>
+        <div id="shiftEntries"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Data ---
+    let staffList = JSON.parse(localStorage.getItem('staffList') || '[]');
+    let shiftData = JSON.parse(localStorage.getItem('shiftData') || '{}');
+
+    function saveShifts() {
+      localStorage.setItem('shiftData', JSON.stringify(shiftData));
+    }
+
+    // --- Calendar state ---
+    const today = new Date();
+    let currentYear  = today.getFullYear();
+    let currentMonth = today.getMonth(); // 0-indexed
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      if (currentMonth < 0)  { currentMonth = 11; currentYear--; }
+      renderCalendar();
+    }
+
+    function dateKey(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    }
+
+    function renderCalendar() {
+      document.getElementById('monthLabel').textContent =
+        `${currentYear}年 ${currentMonth + 1}月`;
+
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay(); // 0=Sun
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      const container = document.getElementById('calendarDays');
+      container.innerHTML = '';
+
+      // empty cells before first day
+      for (let i = 0; i < firstDay; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'day-cell empty';
+        container.appendChild(cell);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = dateKey(currentYear, currentMonth, d);
+        const cell = document.createElement('div');
+        cell.className = 'day-cell';
+
+        const isToday = (currentYear === today.getFullYear() &&
+                         currentMonth === today.getMonth() &&
+                         d === today.getDate());
+        if (isToday) cell.classList.add('today');
+
+        // day number
+        const numDiv = document.createElement('div');
+        numDiv.className = 'day-num';
+        numDiv.textContent = d;
+        cell.appendChild(numDiv);
+
+        // shift chips
+        const shifts = shiftData[key] || [];
+        const chipsDiv = document.createElement('div');
+        chipsDiv.className = 'shift-chips';
+        const maxShow = 3;
+        shifts.slice(0, maxShow).forEach(s => {
+          const chip = document.createElement('div');
+          const staffInfo = staffList.find(st => st.name === s.staffName);
+          chip.className = 'shift-chip' + (staffInfo && staffInfo.type === 'パート' ? ' parttime' : '');
+          chip.textContent = `${s.staffName} ${s.startTime}〜${s.endTime}`;
+          chip.title = chip.textContent;
+          chipsDiv.appendChild(chip);
+        });
+        if (shifts.length > maxShow) {
+          const more = document.createElement('div');
+          more.className = 'more-label';
+          more.textContent = `他 ${shifts.length - maxShow} 件`;
+          chipsDiv.appendChild(more);
+        }
+        cell.appendChild(chipsDiv);
+
+        cell.addEventListener('click', () => openModal(key, d));
+        container.appendChild(cell);
+      }
+    }
+
+    // --- Modal ---
+    let modalKey = null;
+
+    function openModal(key, day) {
+      modalKey = key;
+      document.getElementById('modalTitle').textContent =
+        `${currentYear}年${currentMonth + 1}月${day}日 のシフト`;
+
+      // Populate staff select
+      const sel = document.getElementById('staffSelect');
+      sel.innerHTML = '';
+      const noWarn = document.getElementById('noStaffWarn');
+      const addForm = document.getElementById('addForm');
+
+      if (staffList.length === 0) {
+        noWarn.style.display = 'block';
+        addForm.style.display = 'none';
+      } else {
+        noWarn.style.display = 'none';
+        addForm.style.display = 'block';
+        staffList.forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st.name;
+          opt.textContent = `${st.name}（${st.type}）`;
+          sel.appendChild(opt);
+        });
+      }
+
+      renderShiftEntries();
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      modalKey = null;
+    }
+
+    function handleOverlayClick(e) {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    }
+
+    function renderShiftEntries() {
+      const container = document.getElementById('shiftEntries');
+      const shifts = shiftData[modalKey] || [];
+      container.innerHTML = '';
+
+      if (shifts.length === 0) {
+        container.innerHTML = '<div class="no-shift">シフトが登録されていません</div>';
+        return;
+      }
+
+      shifts.forEach((s, idx) => {
+        const entry = document.createElement('div');
+        entry.className = 'shift-entry';
+        entry.innerHTML = `
+          <div>
+            <div class="entry-info">${s.staffName}</div>
+            <div class="entry-time">${s.startTime} 〜 ${s.endTime}</div>
+          </div>
+          <button class="btn-del" onclick="deleteShift(${idx})">削除</button>
+        `;
+        container.appendChild(entry);
+      });
+    }
+
+    function addShift() {
+      const staffName = document.getElementById('staffSelect').value;
+      const startTime = document.getElementById('startTime').value;
+      const endTime   = document.getElementById('endTime').value;
+
+      if (!startTime || !endTime) {
+        alert('開始・終了時刻を入力してください。');
+        return;
+      }
+      if (startTime >= endTime) {
+        alert('終了時刻は開始時刻より後にしてください。');
+        return;
+      }
+
+      if (!shiftData[modalKey]) shiftData[modalKey] = [];
+      shiftData[modalKey].push({ staffName, startTime, endTime });
+      saveShifts();
+      renderShiftEntries();
+      renderCalendar();
+    }
+
+    function deleteShift(index) {
+      shiftData[modalKey].splice(index, 1);
+      if (shiftData[modalKey].length === 0) delete shiftData[modalKey];
+      saveShifts();
+      renderShiftEntries();
+      renderCalendar();
+    }
+
+    // --- Init ---
+    renderCalendar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>こんにちは</title>
+  <style>
+    body { background-color: lightblue; }
+    h1 { color: red; }
+  </style>
+</head>
+<body>
+  <h1>あいさつアプリ</h1>
+  <input type="text" id="nameInput" placeholder="名前を入力してください">
+  <button onclick="greet()">あいさつ</button>
+  <p id="greeting"></p>
+
+  <script>
+    function greet() {
+      const name = document.getElementById('nameInput').value;
+      const greeting = document.getElementById('greeting');
+      if (name) {
+        greeting.textContent = 'こんにちは、' + name + 'さん！';
+      } else {
+        greeting.textContent = '名前を入力してください。';
+      }
+    }
+  </script>
+</body>
+</html>
