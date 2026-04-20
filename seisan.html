@@ -499,20 +499,13 @@
       background: #f0f0f0;
     }
 
-    /* ===== データ読み込みボタン ===== */
-    #load-area {
+    /* ===== データ読み込みステータス ===== */
+    #load-status {
       text-align: center;
-      margin-bottom: 14px;
-    }
-
-    #load-btn {
-      background: white;
-      color: #333;
-      border: 2px solid #aaa;
-      border-radius: 8px;
-      padding: 10px 24px;
-      font-size: 16px;
-      cursor: pointer;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+      min-height: 18px;
     }
   </style>
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
@@ -522,10 +515,7 @@
   <!-- ===== メイン画面 ===== -->
   <div id="screen-main">
 
-    <div id="load-area">
-      <input type="file" id="file-input" accept=".xlsx" style="display:none" onchange="loadExcel(this)">
-      <button id="load-btn" onclick="document.getElementById('file-input').click()">📂 データを読み込む</button>
-    </div>
+    <div id="load-status">データを読み込み中...</div>
 
     <div class="header">
       <div class="app-title">精算案内アプリ</div>
@@ -769,35 +759,39 @@
       });
     }
 
-    function loadExcel(input) {
-      var file = input.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        var wb = XLSX.read(e.target.result, {type: 'array'});
-        ['お詫び説明', 'その他', '特急券説明', '所持物確認', '支払金額'].forEach(function(name) {
-          if (wb.SheetNames.indexOf(name) === -1) return;
-          var rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header: 1});
-          xlsData[name] = [];
-          for (var i = 1; i < rows.length; i++) {
-            var r = rows[i];
-            if (!r || !r[0]) continue;
-            xlsData[name].push({ja: r[0]||'', en: r[1]||'', zh: r[3]||'', ko: r[5]||'', es: r[7]||''});
+    function loadExcel() {
+      fetch('./精算データベース.xlsx')
+        .then(function(res) {
+          if (!res.ok) throw new Error('fetch failed');
+          return res.arrayBuffer();
+        })
+        .then(function(buffer) {
+          var wb = XLSX.read(new Uint8Array(buffer), {type: 'array'});
+          ['お詫び説明', 'その他', '特急券説明', '所持物確認', '支払金額'].forEach(function(name) {
+            if (wb.SheetNames.indexOf(name) === -1) return;
+            var rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header: 1});
+            xlsData[name] = [];
+            for (var i = 1; i < rows.length; i++) {
+              var r = rows[i];
+              if (!r || !r[0]) continue;
+              xlsData[name].push({ja: r[0]||'', en: r[1]||'', zh: r[3]||'', ko: r[5]||'', es: r[7]||''});
+            }
+          });
+          if (wb.SheetNames.indexOf('金額入力') !== -1) {
+            var kinsenRows = XLSX.utils.sheet_to_json(wb.Sheets['金額入力'], {header: 1});
+            xlsData['金額入力'] = [];
+            for (var i = 1; i <= 4; i++) {
+              var r = kinsenRows[i] || [];
+              xlsData['金額入力'].push({ja: r[0]||'', en: r[1]||'', zh: r[3]||'', ko: r[5]||'', es: r[7]||''});
+            }
+            updateKinsenLabels('ja');
           }
+          populateAllSelects();
+          document.getElementById('load-status').textContent = '';
+        })
+        .catch(function() {
+          document.getElementById('load-status').textContent = 'データの読み込みに失敗しました';
         });
-        if (wb.SheetNames.indexOf('金額入力') !== -1) {
-          var kinsenRows = XLSX.utils.sheet_to_json(wb.Sheets['金額入力'], {header: 1});
-          xlsData['金額入力'] = [];
-          for (var i = 1; i <= 4; i++) {
-            var r = kinsenRows[i] || [];
-            xlsData['金額入力'].push({ja: r[0]||'', en: r[1]||'', zh: r[3]||'', ko: r[5]||'', es: r[7]||''});
-          }
-          updateKinsenLabels('ja');
-        }
-        populateAllSelects();
-        document.getElementById('load-area').style.display = 'none';
-      };
-      reader.readAsArrayBuffer(file);
     }
 
     function populateAllSelects() {
@@ -1011,6 +1005,7 @@
 
     updateMainDeleteBtns();
     updateKinsenDeleteBtns();
+    loadExcel();
   </script>
 
 </body>
